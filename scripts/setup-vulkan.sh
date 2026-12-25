@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-version=1.4.370.0
+version=1.4.328.1
 downloads="https://sdk.lunarg.com/sdk/download/$version"
 mkdir -p "$1"
 folder=$(cd "$1" && pwd)
@@ -16,14 +16,14 @@ fetch() {
 case "$(uname -s)" in
   Linux)
     archive="vulkansdk-linux-x86_64-$version.tar.xz"
-    fetch linux bb620dd5874ca198e07aebaff9a5824af6dc15074927dc93c43dc525bf42fdc4 "$archive"
+    fetch linux 241e75b56c91c0d210ed07a7c638ec05a3e5b0e4c66ba9f0ba0f102d823ad6bf "$archive"
     tar -xf "$archive" -C "$folder" --strip-components=2 "$version/x86_64/bin/glslc" "$version/x86_64/include"
     ;;
   *)
     installer="vulkansdk-windows-X64-$version.exe"
     runtime="VulkanRT-X64-$version-Components.zip"
-    fetch windows 05b984f7279c82b5e4cee9db326ade1f759230fa07a37f5f1f486f158f3a4102 "$installer"
-    fetch windows c6da9e9a9cd77302e93fa4d1c5e1bbe7587abad80108d5dbebebe0d9ee9dd82f "$runtime"
+    fetch windows a8675df6d538079c2a719a9373994948091db785b48f142e024254e76348d16c "$installer"
+    fetch windows 293efbb2c11e60429df7770f40e3c5c811a7fa42af81de0cc41e8718ddb2b373 "$runtime"
     "./$installer" --root "$(cygpath -w "$work/sdk")" --accept-licenses --default-answer \
       --confirm-command install copy_only=1
     unzip -q "$runtime"

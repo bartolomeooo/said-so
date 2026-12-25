@@ -68,6 +68,11 @@ from 6% to 62% in Polish.
   card prepares the model again. The app does this right after an update, once, so
   nobody waits for it after speaking.
 
+The programs for graphics cards on Windows and Linux are compiled with the Vulkan SDK from
+`scripts/setup-vulkan.sh`. Its version must be about as old as the whisper.cpp inside
+`whisper-rs`: a much newer one rejects some of them, and the build stops with "undefined
+symbol". Raise both together.
+
 `GGML_NATIVE=OFF` in `.cargo/config.toml` makes the program run on other computers than
 the one that built it. Keep it.
 

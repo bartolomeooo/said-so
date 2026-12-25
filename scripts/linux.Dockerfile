@@ -1,7 +1,9 @@
 FROM --platform=linux/amd64 ubuntu:22.04 AS tools
 WORKDIR /work
-COPY scripts/setup-linux.sh scripts/setup-vulkan.sh scripts/
-RUN scripts/setup-linux.sh && scripts/setup-vulkan.sh /vulkan
+COPY scripts/setup-linux.sh scripts/
+RUN scripts/setup-linux.sh
+COPY scripts/setup-vulkan.sh scripts/
+RUN scripts/setup-vulkan.sh /vulkan
 ENV VULKAN_SDK=/vulkan PATH=/root/.cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 COPY rust-toolchain.toml .
 RUN curl -fsSL --proto '=https' https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none \
