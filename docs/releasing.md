@@ -22,8 +22,9 @@ in the README always fetch the latest one.
 
 ## Without GitHub Actions
 
-When Actions cannot run, publish from a Mac instead. First run `release.sh` and merge its
-pull request, then:
+When Actions cannot run, publish from a Mac instead. Run `./scripts/check.sh`, then
+`release.sh`, and merge its pull request. GitHub asks you to confirm that you merge
+without CI. Then:
 
 ```sh
 git switch master && git pull
