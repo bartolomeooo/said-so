@@ -15,6 +15,8 @@ use std::path::PathBuf;
 use std::time::Instant;
 use tao::event_loop::{EventLoopProxy, EventLoopWindowTarget};
 
+const VERSION: &str = env!("CARGO_PKG_VERSION");
+
 pub enum Event {
     Page(String),
     Sound(u32, Sound),
@@ -96,7 +98,8 @@ impl App {
         let pressed = send(&self.proxy, |()| Event::Shortcut);
         self.shortcut = Shortcut::new(move || pressed(())).ok();
         self.use_shortcut();
-        if !models::ready() {
+        let prepared = self.config.prepared_for.as_deref() == Some(VERSION);
+        if !models::ready() || !prepared {
             self.download();
         }
         self.answer(target, request);
@@ -300,7 +303,8 @@ impl App {
 
     fn download(&mut self) {
         let report = send(&self.proxy, Event::Model);
-        self.enter(Phase::Setup { part: 0.0, problem: None });
+        let part = if models::ready() { 1.0 } else { 0.0 };
+        self.enter(Phase::Setup { part, problem: None });
         std::thread::spawn(move || {
             if let Err(e) = models::download(|part| report(Model::Part(part))) {
                 return report(Model::Failed(e.to_string()));
@@ -312,14 +316,17 @@ impl App {
     }
 
     fn model(&mut self, news: Model) {
-        let Phase::Setup { part, .. } = self.phase else { return };
-        self.enter(match news {
+        let Phase::Setup { part, .. } = &self.phase else { return };
+        let next = match news {
             Model::Part(part) => Phase::Setup { part, problem: None },
-            Model::Failed(problem) => Phase::Setup { part, problem: Some(problem) },
+            Model::Failed(problem) => Phase::Setup { part: *part, problem: Some(problem) },
             Model::Ready => {
+                self.config.prepared_for = Some(VERSION.into());
+                self.save();
                 Phase::Idle { notice: Some("Ready. Press the button and speak.".into()) }
             }
-        });
+        };
+        self.enter(next);
     }
 
     fn use_shortcut(&mut self) {

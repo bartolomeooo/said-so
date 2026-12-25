@@ -58,11 +58,15 @@ from 6% to 62% in Polish.
 - Recordings are kept as 16-bit samples, about 2 MB a minute, and never saved.
 - The model is a 5-bit version of large-v3-turbo.
 
+- The first run of a new version takes about ten seconds longer, because the graphics
+  system prepares the model again. The app does this right after an update, once, so
+  nobody waits for it after speaking.
+
 `GGML_NATIVE=OFF` in `.cargo/config.toml` makes the program run on other computers than
 the one that built it. Keep it.
 
 ## Saved state
 
 `config.json` in the user's config folder, under `said-so`: the microphone, the shortcut,
-the last language and whether to animate. A file that cannot be read is kept as
+the last language, whether to animate and which version the model was prepared for. A file that cannot be read is kept as
 `config.json.broken`, and the app starts with defaults.

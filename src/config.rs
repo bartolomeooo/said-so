@@ -14,6 +14,7 @@ pub struct Config {
     pub shortcut: String,
     pub language: Option<String>,
     pub animations: Option<bool>,
+    pub prepared_for: Option<String>,
 }
 
 impl Default for Config {
@@ -23,6 +24,7 @@ impl Default for Config {
             shortcut: DEFAULT_SHORTCUT.into(),
             language: None,
             animations: None,
+            prepared_for: None,
         }
     }
 }
