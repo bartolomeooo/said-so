@@ -18,10 +18,10 @@ case "$1" in
       ./scripts/smoke-test.sh target/release/said-so
       cp target/release/said-so "$folder/"
     else
-      docker build -f scripts/linux.Dockerfile --output "$folder" .
+      docker build --platform linux/amd64 -f scripts/linux.Dockerfile --output "$folder" .
     fi
     cp assets/logo.svg LICENSE THIRD-PARTY.md "$folder/"
-    COPYFILE_DISABLE=1 tar -czf "$files/said-so-linux-x86_64.tar.gz" -C "$folder" said-so logo.svg LICENSE THIRD-PARTY.md
+    COPYFILE_DISABLE=1 tar --no-xattrs -czf "$files/said-so-linux-x86_64.tar.gz" -C "$folder" said-so logo.svg LICENSE THIRD-PARTY.md
     ;;
   windows)
     folder=dist/windows

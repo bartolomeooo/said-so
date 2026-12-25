@@ -12,6 +12,7 @@ use whisper_rs::{
 };
 
 const ONE_WINDOW: usize = 16_000 * 29;
+const OLD_PROCESSOR: &str = "Said So needs a processor with AVX2, from about 2013 or newer.";
 const HELPERS_FOR_GRAPHICS: usize = 4;
 
 pub fn run(options: &[&str]) -> Result<()> {
@@ -19,12 +20,14 @@ pub fn run(options: &[&str]) -> Result<()> {
     let language = language.and_then(|at| options.get(at + 1)).copied();
     let recordings = listen();
     whisper_rs::install_logging_hooks();
-    let graphics = !options.contains(&WITHOUT_GPU) && platform::has_graphics();
     let prepare = options.contains(&PREPARE);
+    let capable = processor_is_new_enough();
+    let graphics = capable && !options.contains(&WITHOUT_GPU) && platform::has_graphics();
     if prepare && !graphics {
         return Ok(());
     }
-    let mut transcriber = Transcriber::load(graphics, language);
+    let mut transcriber =
+        if capable { Transcriber::load(graphics, language) } else { Err(anyhow!(OLD_PROCESSOR)) };
     if prepare {
         let silence = Speech { samples: vec![0.0; 16_000], cuts: Vec::new() };
         return transcriber?.decode(&silence, Some(0));
@@ -40,6 +43,17 @@ pub fn run(options: &[&str]) -> Result<()> {
         output.flush()?;
     }
     Ok(())
+}
+
+#[cfg(target_arch = "x86_64")]
+fn processor_is_new_enough() -> bool {
+    use std::arch::is_x86_feature_detected as has;
+    has!("avx2") && has!("fma") && has!("f16c") && has!("bmi2")
+}
+
+#[cfg(not(target_arch = "x86_64"))]
+fn processor_is_new_enough() -> bool {
+    true
 }
 
 fn listen() -> Receiver<Vec<f32>> {

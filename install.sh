@@ -66,8 +66,12 @@ Icon=said-so
 Categories=AudioVideo;Audio;Utility;
 EOF
   if ldd "$bin/said-so" | grep -q "not found"; then
+    sound=libasound2
+    if apt-cache show libasound2t64 >/dev/null 2>&1; then
+      sound=libasound2t64
+    fi
     echo "Some system libraries are missing. On Debian or Ubuntu, run:"
-    echo "  sudo apt install libwebkit2gtk-4.1-0 libvulkan1 libasound2"
+    echo "  sudo apt install libwebkit2gtk-4.1-0 libvulkan1 $sound"
     ldd "$bin/said-so" | grep "not found"
   fi
   echo "Installed in $bin/said-so. You can start it from the app menu."
