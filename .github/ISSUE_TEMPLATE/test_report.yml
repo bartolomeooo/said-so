@@ -1,0 +1,38 @@
+name: I tried it
+description: Tell us how it works on your computer, even if everything is fine
+title: "Tested on "
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for testing. Reports from Windows, Linux and Intel Macs help the most.
+  - type: input
+    attributes:
+      label: System and version
+      placeholder: Ubuntu 26.04 with Wayland
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Processor and graphics card
+      placeholder: Ryzen 5 5600 with GeForce RTX 3060
+    validations:
+      required: true
+  - type: checkboxes
+    attributes:
+      label: What worked?
+      description: Check what you tried and what worked. Leave the rest empty.
+      options:
+        - label: Installing and starting the app
+        - label: Downloading the model
+        - label: The wave follows my voice
+        - label: The text is right
+        - label: Copy all
+        - label: The shortcut from another app
+        - label: The icon in the menu bar or tray
+  - type: input
+    attributes:
+      label: How long did the text take?
+      placeholder: 3 seconds for a 10-second recording
+  - type: textarea
+    attributes:
+      label: What did not work or was confusing?

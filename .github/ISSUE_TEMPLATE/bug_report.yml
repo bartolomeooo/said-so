@@ -1,0 +1,50 @@
+name: Something does not work
+description: Report a bug
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for reporting this. Only the fields with a star are needed, but the more you fill in, the faster it gets fixed.
+  - type: textarea
+    attributes:
+      label: What happened?
+      description: What did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: How can we see it too?
+      value: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: dropdown
+    attributes:
+      label: System
+      options: [macOS, Linux, Windows]
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: System version
+      placeholder: macOS 15.6, Ubuntu 26.04 with Wayland, Windows 11
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Processor and graphics card
+      placeholder: Apple M1, or Ryzen 5 5600 with GeForce RTX 3060
+  - type: dropdown
+    attributes:
+      label: How did you get the app?
+      options: [Install command, Releases page, Built it myself]
+  - type: input
+    attributes:
+      label: Language you spoke
+      description: Only if the text was wrong.
+  - type: textarea
+    attributes:
+      label: Screenshots or anything else
+      description: Leave out anything private from your text.
