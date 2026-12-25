@@ -1,0 +1,25 @@
+name: Set up the build
+description: Installs Rust, the system libraries and the Vulkan tools
+runs:
+  using: composite
+  steps:
+    - if: runner.os == 'Linux'
+      shell: bash
+      run: ./scripts/setup-linux.sh
+    - if: runner.os != 'macOS'
+      id: vulkan
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: .vulkan
+        key: vulkan-${{ runner.os }}-${{ hashFiles('scripts/setup-vulkan.sh') }}
+    - if: runner.os != 'macOS' && steps.vulkan.outputs.cache-hit != 'true'
+      shell: bash
+      run: ./scripts/setup-vulkan.sh .vulkan
+    - if: runner.os != 'macOS'
+      shell: bash
+      run: |
+        folder="$PWD/.vulkan"
+        if [ "$RUNNER_OS" = Windows ]; then folder=$(cygpath -w "$folder"); fi
+        echo "VULKAN_SDK=$folder" >> "$GITHUB_ENV"
+    - shell: bash
+      run: rustup show active-toolchain || rustup toolchain install
