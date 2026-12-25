@@ -1,7 +1,10 @@
 use crate::dsp::{Frame, Meter, Resampler};
 use anyhow::{Context, Result, bail};
 use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
-use cpal::{ErrorKind, FromSample, SampleFormat, SizedSample, Stream, StreamConfig};
+use cpal::{
+    BufferSize, ErrorKind, FromSample, SampleFormat, SizedSample, Stream, StreamConfig,
+    SupportedBufferSize,
+};
 use rtrb::{Consumer, Producer, RingBuffer};
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
@@ -10,6 +13,8 @@ use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, channel};
 use std::time::Duration;
 
 const TICK: Duration = Duration::from_millis(40);
+const DELIVERIES_PER_SECOND: u32 = 25;
+const SECONDS_IN_RESERVE: usize = 3;
 const OPEN_TIMEOUT: Option<Duration> = Some(Duration::from_secs(3));
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -123,9 +128,13 @@ impl Input {
 fn listen(device: &cpal::Device) -> Result<(Stream, Input)> {
     let config = device.default_input_config().context("The microphone cannot be used.")?;
     let format = config.sample_format();
-    let config = config.config();
+    let sizes = *config.buffer_size();
+    let mut config = config.config();
     let rate = config.sample_rate;
-    let (sender, samples) = RingBuffer::new(rate as usize);
+    if cfg!(target_os = "linux") {
+        config.buffer_size = short_deliveries(rate, sizes);
+    }
+    let (sender, samples) = RingBuffer::new(rate as usize * SECONDS_IN_RESERVE);
     let failed = Arc::new(AtomicBool::new(false));
     let stream = match format {
         SampleFormat::F32 => build::<f32>(device, config, sender, &failed),
@@ -136,6 +145,15 @@ fn listen(device: &cpal::Device) -> Result<(Stream, Input)> {
     .context("The microphone could not be opened.")?;
     stream.play().context("The microphone could not be started.")?;
     Ok((stream, Input { samples, failed, rate }))
+}
+
+fn short_deliveries(rate: u32, sizes: SupportedBufferSize) -> BufferSize {
+    match sizes {
+        SupportedBufferSize::Range { min, max } if min <= max => {
+            BufferSize::Fixed((rate / DELIVERIES_PER_SECOND).clamp(min, max))
+        }
+        _ => BufferSize::Default,
+    }
 }
 
 fn build<T>(
@@ -166,4 +184,17 @@ where
         OPEN_TIMEOUT,
     )?;
     Ok(stream)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn sound_is_asked_for_in_short_deliveries() {
+        let range = |min, max| SupportedBufferSize::Range { min, max };
+        assert_eq!(short_deliveries(48_000, range(1, 1 << 20)), BufferSize::Fixed(1920));
+        assert_eq!(short_deliveries(48_000, range(4096, 8192)), BufferSize::Fixed(4096));
+        assert_eq!(short_deliveries(48_000, SupportedBufferSize::Unknown), BufferSize::Default);
+    }
 }

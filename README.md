@@ -32,7 +32,7 @@ starts a new paragraph, and silence gives no made-up text.
 | macOS 13+, Apple silicon | Graphics chip (Metal) | Tested |
 | macOS 13+, Intel | Processor | Needs testers |
 | Windows 10 and 11 | Graphics card (Vulkan), or the processor without one | No ready-made version yet |
-| Linux | Graphics card (Vulkan), or the processor without one | Needs testers |
+| Linux | Graphics card (Vulkan), or the processor without one | Tried in a container, needs testers |
 
 On Windows and Linux you need a 64-bit Intel or AMD processor from about 2013 or newer
 (with AVX2).
@@ -79,6 +79,9 @@ Measured on a MacBook with an Apple M1:
 The speech model runs in a separate process. It loads while you speak and leaves two
 minutes after your last recording, so its memory goes back to the system. A short note
 takes about 2 seconds to turn into text, a one-minute recording about 5.
+
+Without a graphics card the processor does all the work, and that is much slower: the
+same computer needs 10 to 20 seconds for a short note.
 
 ## Build it yourself
 

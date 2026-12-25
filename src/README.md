@@ -23,6 +23,9 @@ audio callback ─► ring buffer ─► recording thread ─► 16 kHz samples 
                                         └─► 25 times a second: bars and bands for the wave
 ```
 
+On Linux the recording asks for a delivery every 40 ms. By default PulseAudio sends two
+seconds at once, which is too late for the wave and more than the ring buffer held.
+
 Everything reaches `App::handle` as an `Event`, on the main thread. Other threads only
 send events, so the state has one owner. Sounds carry the number of their recording, and
 those from a cancelled one are ignored.
