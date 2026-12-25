@@ -19,8 +19,9 @@ trap 'rm -rf "$work"' EXIT
 cd "$work"
 
 echo "Downloading Said So"
-curl -fsSL --proto '=https' --retry 2 -O "$downloads/$archive" -O "$downloads/SHA256SUMS"
-grep " $archive\$" SHA256SUMS > checksum || fail "The release has no checksum for $archive."
+curl -fsSL --proto '=https' --retry 2 -O "$downloads/SHA256SUMS"
+grep " $archive\$" SHA256SUMS > checksum || fail "The latest version is not ready for your system yet. See the README to build it."
+curl -fsSL --proto '=https' --retry 2 -O "$downloads/$archive"
 if command -v sha256sum >/dev/null; then
   sha256sum -c checksum >/dev/null || fail "The downloaded file is damaged."
 else

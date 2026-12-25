@@ -9,10 +9,13 @@ try {
     Write-Host "Downloading Said So"
     $file = Join-Path $work $archive
     $sums = Join-Path $work "SHA256SUMS"
-    Invoke-WebRequest -UseBasicParsing "$downloads/$archive" -OutFile $file
     Invoke-WebRequest -UseBasicParsing "$downloads/SHA256SUMS" -OutFile $sums
     $line = Get-Content $sums | Where-Object { $_.EndsWith(" $archive") }
-    if (-not $line -or (Get-FileHash $file -Algorithm SHA256).Hash -ne $line.Split(" ")[0]) {
+    if (-not $line) {
+        throw "The latest version is not ready for Windows yet. See the README to build it."
+    }
+    Invoke-WebRequest -UseBasicParsing "$downloads/$archive" -OutFile $file
+    if ((Get-FileHash $file -Algorithm SHA256).Hash -ne $line.Split(" ")[0]) {
         throw "The downloaded file is damaged."
     }
     if (Get-Process "said-so" -ErrorAction SilentlyContinue) {

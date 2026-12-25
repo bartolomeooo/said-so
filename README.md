@@ -2,7 +2,6 @@
 
 # Said So
 
-[![CI](https://github.com/bartolomeooo/said-so/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/bartolomeooo/said-so/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/bartolomeooo/said-so)](https://github.com/bartolomeooo/said-so/releases/latest)
 
 Speak, and get the text. Said So records your voice, turns it into text on your own
@@ -32,7 +31,7 @@ starts a new paragraph, and silence gives no made-up text.
 |--------|----------------|-------|
 | macOS 13+, Apple silicon | Graphics chip (Metal) | Tested |
 | macOS 13+, Intel | Processor | Needs testers |
-| Windows 10 and 11 | Graphics card (Vulkan), or the processor without one | Needs testers |
+| Windows 10 and 11 | Graphics card (Vulkan), or the processor without one | No ready-made version yet |
 | Linux | Graphics card (Vulkan), or the processor without one | Needs testers |
 
 On Windows and Linux you need a 64-bit Intel or AMD processor from about 2013 or newer
@@ -46,11 +45,8 @@ On Windows and Linux you need a 64-bit Intel or AMD processor from about 2013 or
 curl -fsSL https://raw.githubusercontent.com/bartolomeooo/said-so/master/install.sh | sh
 ```
 
-**Windows**, in PowerShell
-
-```powershell
-irm https://raw.githubusercontent.com/bartolomeooo/said-so/master/install.ps1 | iex
-```
+**Windows**: there is no ready-made version yet, but you can
+[build it yourself](#build-it-yourself).
 
 On first run the app downloads the speech model (574 MB) and checks it. After that it
 works without the internet.
@@ -60,7 +56,7 @@ click installs it. Checking contacts GitHub and sends nothing about you or your 
 
 You can also download the files from [Releases](../../releases/latest). The app has no
 paid Apple or Microsoft signature yet, so your system warns about a file downloaded with
-a browser. The commands above check the file's checksum instead.
+a browser. The command above checks the file's checksum instead.
 
 ## The shortcut
 
@@ -92,7 +88,7 @@ takes about 2 seconds to turn into text, a one-minute recording about 5.
 
    - **macOS**: run `xcode-select --install`.
    - **Linux**: see the list of packages in
-     [the CI setup](.github/actions/setup/action.yml), and the
+     [setup-linux.sh](scripts/setup-linux.sh), and the
      [Vulkan SDK](https://vulkan.lunarg.com/sdk/home).
    - **Windows**: the
      [Visual Studio Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/),

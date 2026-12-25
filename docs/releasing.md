@@ -20,7 +20,28 @@ script raises the version in `Cargo.toml` and opens a pull request. When it is m
 People who already have the app see the new version within a day. The install commands
 in the README always fetch the latest one.
 
+## Without GitHub Actions
+
+When Actions cannot run, publish from a Mac instead. First run `release.sh` and merge its
+pull request, then:
+
+```sh
+git switch master && git pull
+./scripts/publish.sh macos linux
+```
+
+It runs all checks, builds the systems you name, transcribes a test recording and
+publishes the files with their checksums. Linux is built in
+[Docker](https://www.docker.com) from `scripts/linux.Dockerfile`. Windows can only be
+built on Windows, so leave it out: `install.ps1` tells people that it is not ready, and
+the app there does not offer the update.
+
+Files published this way have no proof of where they were built. The next version made by
+Actions has it again.
+
 ## Checking a file
+
+For a version made by Actions:
 
 ```sh
 gh attestation verify said-so-macos-universal.zip --repo bartolomeooo/said-so
