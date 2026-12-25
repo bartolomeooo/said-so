@@ -2,7 +2,7 @@ use super::protocol::{Reply, read_audio};
 use super::speech::{Detector, Speech};
 use super::text::{Piece, join};
 use super::{LANGUAGE, PREPARE, WITHOUT_GPU};
-use crate::models;
+use crate::{models, platform};
 use anyhow::{Context, Result, anyhow};
 use std::io::{Write, stdin, stdout};
 use std::sync::mpsc::{Receiver, channel};
@@ -12,7 +12,6 @@ use whisper_rs::{
 };
 
 const ONE_WINDOW: usize = 16_000 * 29;
-const ALWAYS_ON_GRAPHICS: bool = cfg!(all(target_os = "macos", target_arch = "aarch64"));
 const HELPERS_FOR_GRAPHICS: usize = 4;
 
 pub fn run(options: &[&str]) -> Result<()> {
@@ -20,8 +19,13 @@ pub fn run(options: &[&str]) -> Result<()> {
     let language = language.and_then(|at| options.get(at + 1)).copied();
     let recordings = listen();
     whisper_rs::install_logging_hooks();
-    let mut transcriber = Transcriber::load(!options.contains(&WITHOUT_GPU), language);
-    if options.contains(&PREPARE) {
+    let graphics = !options.contains(&WITHOUT_GPU) && platform::has_graphics();
+    let prepare = options.contains(&PREPARE);
+    if prepare && !graphics {
+        return Ok(());
+    }
+    let mut transcriber = Transcriber::load(graphics, language);
+    if prepare {
         let silence = Speech { samples: vec![0.0; 16_000], cuts: Vec::new() };
         return transcriber?.decode(&silence, Some(0));
     }
@@ -45,7 +49,7 @@ fn listen() -> Receiver<Vec<f32>> {
         while let Ok(Some(samples)) = read_audio(&mut input) {
             let _ = sender.send(samples);
         }
-        std::process::exit(0);
+        platform::leave_at_once();
     });
     recordings
 }
@@ -68,7 +72,7 @@ impl Transcriber {
         let state =
             context.create_state().context("There is not enough memory for the speech model.")?;
         let cores = std::thread::available_parallelism().map_or(1, usize::from);
-        let most = if gpu && ALWAYS_ON_GRAPHICS { HELPERS_FOR_GRAPHICS } else { cores };
+        let most = if gpu { HELPERS_FOR_GRAPHICS } else { cores };
         let threads = cores.div_ceil(2).clamp(1, most);
         Ok(Self { detector, context, state, language: language.and_then(get_lang_id), threads })
     }

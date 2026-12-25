@@ -5,6 +5,10 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
     SPI_GETCLIENTAREAANIMATION, SystemParametersInfoW,
 };
 
+pub fn leave_at_once() -> ! {
+    std::process::exit(0)
+}
+
 pub fn use_console() {
     unsafe { AttachConsole(ATTACH_PARENT_PROCESS) };
 }

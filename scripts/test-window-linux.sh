@@ -3,6 +3,7 @@ set -eu
 cd "$(dirname "$0")/.."
 app=target/release/said-so
 export DISPLAY=:99
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-$(mktemp -d)}"
 if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ]; then
   exec dbus-run-session -- "$0"
 fi

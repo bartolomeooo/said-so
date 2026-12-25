@@ -1,11 +1,17 @@
+mod graphics;
+pub use graphics::has_graphics;
 #[cfg(target_os = "macos")]
 mod macos;
 #[cfg(target_os = "macos")]
 pub use macos::{less_motion, request_microphone};
+#[cfg(unix)]
+mod unix;
+#[cfg(unix)]
+pub use unix::leave_at_once;
 #[cfg(windows)]
 mod windows;
 #[cfg(windows)]
-pub use windows::{less_motion, use_console};
+pub use windows::{leave_at_once, less_motion, use_console};
 
 #[cfg(not(target_os = "macos"))]
 pub fn request_microphone(answer: impl Fn(bool) + Send + 'static) {

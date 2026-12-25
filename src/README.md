@@ -37,6 +37,9 @@ input and output: samples in, one line of JSON out. This has three reasons:
 - If a graphics driver crashes, the app survives and tries again on the processor.
 - It starts when recording starts, so the model is loaded before you stop speaking.
 
+The process leaves the moment its input closes, without cleaning up: the graphics library
+stops with an error when it is cleaned up in the middle of its work.
+
 Inside, `speech.rs` finds speech with Silero VAD and cuts out long pauses. When there is
 no speech, the large model does not run at all. `text.rs` puts the text together, and
 turns a pause of about two seconds after a finished sentence into a new paragraph.
@@ -59,7 +62,7 @@ from 6% to 62% in Polish.
 - The model is a 5-bit version of large-v3-turbo.
 
 - The first run of a new version takes about ten seconds longer, because the graphics
-  system prepares the model again. The app does this right after an update, once, so
+  card prepares the model again. The app does this right after an update, once, so
   nobody waits for it after speaking.
 
 `GGML_NATIVE=OFF` in `.cargo/config.toml` makes the program run on other computers than
