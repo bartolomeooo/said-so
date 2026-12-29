@@ -71,6 +71,7 @@ jobs:
         shell: bash
         run: cp .vulkan/vulkan-1.dll target/release/
       - name: Transcribe a recording
+        timeout-minutes: 15
         shell: bash
         run: ./scripts/smoke-test.sh target/release/said-so
       - name: Record, transcribe and copy in the window
