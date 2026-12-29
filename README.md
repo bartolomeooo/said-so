@@ -31,7 +31,7 @@ starts a new paragraph, and silence gives no made-up text.
 |--------|----------------|-------|
 | macOS 13+, Apple silicon | Graphics chip (Metal) | Tested |
 | macOS 13+, Intel | Processor | Needs testers |
-| Windows 10 and 11 | Graphics card (Vulkan), or the processor without one | No ready-made version yet |
+| Windows 10 and 11 | Graphics card (Vulkan), or the processor without one | Needs testers |
 | Linux | Graphics card (Vulkan), or the processor without one | Tried in a container, needs testers |
 
 On Windows and Linux you need a 64-bit Intel or AMD processor from about 2013 or newer
@@ -45,8 +45,11 @@ On Windows and Linux you need a 64-bit Intel or AMD processor from about 2013 or
 curl -fsSL https://raw.githubusercontent.com/bartolomeooo/said-so/master/install.sh | sh
 ```
 
-**Windows**: there is no ready-made version yet, but you can
-[build it yourself](#build-it-yourself).
+**Windows**, in PowerShell
+
+```powershell
+irm https://raw.githubusercontent.com/bartolomeooo/said-so/master/install.ps1 | iex
+```
 
 On first run the app downloads the speech model (574 MB) and checks it. After that it
 works without the internet.
@@ -56,7 +59,7 @@ click installs it. Checking contacts GitHub and sends nothing about you or your 
 
 You can also download the files from [Releases](../../releases/latest). The app has no
 paid Apple or Microsoft signature yet, so your system warns about a file downloaded with
-a browser. The command above checks the file's checksum instead.
+a browser. The commands above check the file's checksum instead.
 
 ## The shortcut
 
