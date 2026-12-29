@@ -16,14 +16,20 @@ pulseaudio --start --exit-idle-time=-1
 pactl load-module module-null-sink sink_name=speech >/dev/null
 pactl set-default-source speech.monitor
 
-"$app" --toggle &
+settings="${XDG_CONFIG_HOME:-$HOME/.config}/said-so/config.json"
+"$app" &
 window=$!
+for _ in $(seq 1 150); do
+  sleep 2
+  ! grep -q '"prepared_for": "' "$settings" 2>/dev/null || break
+done
+"$app" --toggle
 sleep 6
 paplay --device=speech tests/jfk.wav
 import -window root target/recording.png
 "$app" --toggle
 copied=
-for _ in $(seq 1 60); do
+for _ in $(seq 1 240); do
   sleep 2
   place=$(xdotool search --name '^Said So$' getwindowgeometry --shell | tail -5)
   eval "$place"

@@ -3,6 +3,14 @@ description: Installs Rust, the system libraries and the Vulkan tools
 runs:
   using: composite
   steps:
+    - name: Keep the build paths under the Windows limit
+      if: runner.os == 'Windows'
+      shell: pwsh
+      run: |
+        $short = Join-Path (Split-Path $env:RUNNER_WORKSPACE) t
+        New-Item -ItemType Directory $short
+        New-Item -ItemType Junction -Path target -Target $short
+        "CARGO_TARGET_DIR=$short" >> $env:GITHUB_ENV
     - if: runner.os == 'Linux'
       shell: bash
       run: ./scripts/setup-linux.sh
