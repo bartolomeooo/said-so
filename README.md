@@ -5,11 +5,12 @@
 [![Release](https://img.shields.io/github/v/release/bartolomeooo/said-so)](https://github.com/bartolomeooo/said-so/releases/latest)
 
 Speak, and get the text. Said So records your voice, turns it into text on your own
-computer, and gives you one button to copy it. Nothing you say is sent anywhere.
+computer, and gives you one button to copy it. Nothing you say is sent anywhere. It is
+free and open source.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-dark.png">
-  <img src="docs/screenshot-light.png" width="640" alt="The Said So window while recording, with a wave of the voice">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/demo-dark.gif">
+  <img src="docs/demo-light.gif" width="640" alt="Said So recording a voice as a wave, then turning it into text to copy">
 </picture>
 
 ## How it works
