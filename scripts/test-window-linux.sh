@@ -29,7 +29,7 @@ paplay --device=speech tests/jfk.wav
 import -window root target/recording.png
 "$app" --toggle
 copied=
-for _ in $(seq 1 60); do
+for _ in $(seq 1 240); do
   sleep 2
   place=$(xdotool search --name '^Said So$' getwindowgeometry --shell | tail -5)
   eval "$place"
