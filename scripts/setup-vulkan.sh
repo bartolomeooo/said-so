@@ -24,7 +24,7 @@ case "$(uname -s)" in
     runtime="VulkanRT-X64-$version-Components.zip"
     fetch windows a8675df6d538079c2a719a9373994948091db785b48f142e024254e76348d16c "$installer"
     fetch windows 293efbb2c11e60429df7770f40e3c5c811a7fa42af81de0cc41e8718ddb2b373 "$runtime"
-    "./$installer" --root "$(cygpath -w "$work/sdk")" --accept-licenses --default-answer \
+    "./$installer" --root "$(cygpath -wl "$work")\sdk" --accept-licenses --default-answer \
       --confirm-command install copy_only=1
     unzip -q "$runtime"
     mkdir -p "$folder/Bin" "$folder/Lib"
