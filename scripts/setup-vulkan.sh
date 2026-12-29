@@ -26,7 +26,7 @@ case "$(uname -s)" in
     fetch windows 293efbb2c11e60429df7770f40e3c5c811a7fa42af81de0cc41e8718ddb2b373 "$runtime"
     "./$installer" --root "$(cygpath -wl "$work")\sdk" --accept-licenses --default-answer \
       --confirm-command install copy_only=1
-    unzip -q "$runtime"
+    "$(cygpath -S)/tar.exe" -xf "$runtime"
     mkdir -p "$folder/Bin" "$folder/Lib"
     cp sdk/Bin/glslc.exe "$folder/Bin/"
     cp sdk/Lib/vulkan-1.lib "$folder/Lib/"
